@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Join a group on Alongside</title>
+<meta name="description" content="Open this invite in the Alongside app to see each other while driving.">
+<style>
+  :root { color-scheme: dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e1415; color: #f0f4f3;
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width: min(420px, 100% - 40px); padding: 28px 0; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  p { color: #aab6b5; margin: 0 0 18px; }
+  .btn { display: block; text-align: center; text-decoration: none; font-weight: 700; padding: 15px; border-radius: 14px;
+         background: #5bd6b0; color: #06231b; margin: 0 0 12px; border: 0; width: 100%; font-size: 16px; cursor: pointer; }
+  .btn.alt { background: transparent; color: #5bd6b0; border: 1.5px solid #4a5759; }
+  .code { font: 600 15px/1.4 ui-monospace, Consolas, monospace; background: #1a2224; border-radius: 12px; padding: 12px; text-align: center;
+          letter-spacing: .5px; margin: 0 0 12px; word-break: break-all; }
+  .card { background: #1a2224; border-radius: 14px; padding: 16px; margin-top: 22px; }
+  .card p { margin: 0; font-size: 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Alongside</h1>
+  <div id="ok" hidden>
+    <p>You've been invited to a group. Open the invite in the app; the group's owner then lets you in.</p>
+    <a class="btn" id="open" href="#">Open in Alongside</a>
+    <div class="code" id="code"></div>
+    <button class="btn alt" id="copy" type="button">Copy invite</button>
+    <div class="card">
+      <p><b>Don't have the app?</b> Ask the person who invited you to send it, install it, then come back and tap Open in Alongside.
+        If the button does nothing, copy the invite and open Alongside: it will offer to join.</p>
+    </div>
+  </div>
+  <div id="bad" hidden>
+    <p>This link has no invite in it. Ask for the invite to be sent again.</p>
+  </div>
+  <div class="card">
+    <p>This page runs only on your phone. The invite comes after the # in the link, and browsers never send that part to any website.
+      Nothing is stored or tracked.</p>
+  </div>
+</main>
+<script>
+  // Same alphabet and length as the app's invites (Invite.parse).
+  var text = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{29}$/.test(text)) {
+    var pretty = text.match(/.{1,5}/g).join("-");
+    document.getElementById("ok").hidden = false;
+    document.getElementById("code").textContent = pretty;
+    document.getElementById("open").href =
+      "intent://join/" + text + "#Intent;scheme=alongside;package=com.alongside.app;end";
+    document.getElementById("copy").onclick = function () {
+      var b = this;
+      navigator.clipboard.writeText("Alongside invite: " + pretty).then(function () { b.textContent = "Copied"; });
+    };
+  } else {
+    document.getElementById("bad").hidden = false;
+  }
+</script>
+</body>
+</html>
